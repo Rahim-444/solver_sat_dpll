@@ -1,0 +1,142 @@
+                      Mini-projet 1 : solveur DPLL récursif
+                             fichier RENDU
+
+\***\*\*\*\*\*** à remplir obligatoirement \***\*\*\*\*\***
+
+**Un mini-projet sans fichier RENDU rempli ne recevra pas de note.**
+
+Date limite: le vendredi 25 octobre 2024 à 19:00
+
+## Identité
+
+Nombre de binôme: 72
+Nom, prénom 1: BELKACEMI, Abderrahim
+Nom, prénom 2: THIAM, Adama
+
+## Questions sur votre code
+
+0. Avez-vous testé que `dune build` s'exécute sans erreurs ou warnings,
+   et que ensuite `dpll sudoku-4x4.cnf` donne la réponse attendue (voir
+   fichier README) ?
+
+Réponse :
+
+La commande `dune build` s'éxécute sans erreurs ou warnings et 'dpll
+sudoku-4x4.cnf' donne la réponse attendue .
+
+---
+
+1. Avez-vous utilisé la fonction `filter_map` (donné dans dpll.ml)
+   dans votre implémentation de `simplifie` ?
+   - Si oui, expliquez en quelques phrases en français comment vous
+     l'avez utilisée.
+   - Si non, expliquez en quelques phrases en français comment
+     fonctionne votre implémentation de `simplifie`.
+
+Réponse :
+
+Non la fonction filter_map donné dans dpll.ml n'a pas été utilisé mais plutôt
+la fonction List.filter_map car elle n'inverse pas la liste , lors de
+l'implémentation de la fonction 'simplifie' .
+
+Nous avons eu recours à trois fonctions de la bibliothèque d'Ocaml :
+
+    -List.filter_map (('a -> 'b option) -> 'a list -> 'b list)
+
+    -List.exists (('a ->bool) -> 'a list -> bool)
+
+    -List.filter (('a -> bool) -> 'a list -> 'a list)
+
+Le principe est le suivant : List.filter_map va appliquer une fonction qui supprime toutes les clauses avec le literal l (la recherche du literal l se fait avec List.exists ((=)l)) si la clause contient l, elle est supprimée et dans le cas contraire on filtre la
+clause en enlevant tout les -l avec le List.filter .
+
+Ainsi on obtient une nouvelle liste de clauses .
+
+---
+
+2. Pour l'implémentation de `unitaire`, quelles sont les fonctions
+   auxiliaires que vous avez utilisées et/ou écrites ? (Par une
+   fonction auxiliaire, on entend ici soit une fonction d'une
+   bibliothèque, par exemple des fonctions comme `List.length`,
+   `List.rev_append`, ou une fonction `aux_unitaire` que vous avez
+   écrite vous-mêmes.) Expliquez en quelques phrases en français
+   comment ces fonctions auxiliaires sont utilisées dans votre
+   implémentation de la fonction `unitaire`.
+
+Réponse :
+
+La fonction unitaire utilise uniquement le pattern matching et la récursivité, sans fonctions auxiliaires externes grace au pattern matching rapide d’ocaml chaque clause est analysée efficacement dès qu’une clause unitaire ([x]) est trouvée, la recherche s’arrête immédiatement.
+Cette approche est simple, optimale et directe, car la liste est parcourue une seule fois sans calcul inutile .
+
+---
+
+3. Pour l'implémentation de `pur`, quelles sont les fonctions
+   auxiliaires que vous avez utilisées et/ou écrites ? Expliquez en
+   quelques phrases en français comment ces fonctions auxiliaires sont
+   utilisées dans votre implémentation de la fonction `pur`.
+
+Réponse :
+
+Les fonctions auxiliaires utilisées sont : List.flatten , List.exists et
+List.filter de la bibliothèque d'Ocaml et remove_dups une fonction
+implémentée .
+
+- List.flatten pour transformer la CNF (liste de listes) en une seule liste de littéraux cela simplifie le traitement, car pur ne dépend pas de la position du littéral dans une clause — elle vérifie seulement qu’il n’a pas son opposé ailleurs
+
+- remove_dups, une fonction récursive locale, qui utilise List.exists et List.filter pour éliminer les couples de littéraux opposés et retourner le premier littéral pur
+
+---
+
+4. Donnez un exemple d'une formule pour laquelle les deux fonctions
+   `solveur_split` et `solveur_dpll_rec` ont un comportement
+   différent, et expliquez les différences entre ces deux fonctions.
+
+Réponse :
+
+Lorsqu'on prend une formule avec une clause unitaire dans une position
+différente de la première comme cette CNF : [[2;3;4;5] ; [-3;1;-6]; [6]] .
+
+Le comportement des deux fonctions sera différent car :
+
+- solveur_split va prendre le premier littéral de la première clause, c’est-à-dire 2, et effectuer la simplification directement sur ce littéral
+  sans tenir compte de la présence éventuelle de clauses unitaires ou de littéraux purs.
+
+- solveur_dpll_rec, elle, va d’abord chercher une clause unitaire, ici [6], et effectuer la simplification sur le littéral 6, ce qui entraîne la suppression de certaines clauses.
+  Si elle ne trouve aucune clause unitaire, elle cherche ensuite un littéral pur et effectue la simplification sur ce littéral pur, ce qui permet aussi de réduire la formule plus rapidement.
+  Enfin, s’il n’existe ni clause unitaire ni littéral pur, elle choisit un littéral pour la simplification de manière plus intelligente, en essayant de guider la recherche vers une simplification plus efficace
+  plutôt que de prendre simplement le premier comme le fait solveur_split.
+
+Ainsi, solveur_dpll_rec réduit la CNF plus rapidement grâce à l’exploitation
+des clauses unitaires et des littéraux purs, tandis que solveur_split applique une stratégie plus naïve.
+
+---
+
+5. Quelle a été votre méthodologie de test ?
+
+Réponse :
+
+Nous avons testés les fonctions principales (simplifie, unitaire, pur) séparement sur des cas couvrant toutes les situations possibles .
+
+Esnsuite nous avons testé le solveur complet (solveur_dpll_rec) sur les fichiers fournis (hamiltonian.cnf, tictactoe.cnf, sudoku-9x9-god.cnf ...) .
+
+Les résultats étaient conformes à ceux attendus .
+
+---
+
+6. Avez-vous d'autres remarques sur votre rendu ? (question optionnelle)
+
+On a eu à d'abord faire une première version fonctionnelle mais pas optimisé avec un temps de 8 minutes et poussières sur par exemple sudoku-9x9-god.cnf .
+
+Nous avons optimisé le choix des littéraux lors des appels récursifs en choisisant le litéral appartenant à la clause la plus courte lorsqu'il n'y a pas de clause unitaire ou de litéral pur .
+
+Cette modification a réduit le temps à 2 minutes 14 secondes .
+
+Nous avons également utilisé un système de "issue" sur gitlab pour suivre et organiser les tâches .
+
+Note sur les tests : Les tests 3 et 4 (sur coloriage) produisent des modèles différents
+mais tous les deux satisfont la formule. C'est normal car solveur_split et solveur_dpll
+effectuent des choix de branchement différents, menant à des solutions valides distinctes.
+
+---
+
+--fin du fichier RENDU--
